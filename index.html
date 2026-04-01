@@ -171,6 +171,10 @@
 let period = 'maand';
 
 function setPeriod(p) {
+  if (p === period) return;
+  const huurEl = document.getElementById('huur');
+  const huurVal = parseFloat(huurEl.value) || 0;
+  huurEl.value = p === 'jaar' ? Math.round(huurVal * 12) : Math.round(huurVal / 12);
   period = p;
   document.getElementById('btn-maand').classList.toggle('active', p === 'maand');
   document.getElementById('btn-jaar').classList.toggle('active', p === 'jaar');
@@ -197,8 +201,9 @@ function calc() {
   const lening = parseFloat(document.getElementById('lening').value) || 0;
   const rente = (parseFloat(document.getElementById('rente').value) || 0) / 100;
   const looptijd = parseFloat(document.getElementById('looptijd').value) || 1;
+  const huurMaand = period === 'jaar' ? huur / 12 : huur;
   const mult = period === 'jaar' ? 12 : 1;
-  const noi = huur * bez * mult;
+  const noi = huurMaand * bez * mult;
   const mA = maandAflos(lening, rente, looptijd);
   const ds = mA * mult;
   const cf = noi - ds;
@@ -244,7 +249,7 @@ function calc() {
   vEl.style.color = kleur;
   document.getElementById('dscr-uitleg').textContent = uitleg;
 
-  const noiM = huur * bez;
+  const noiM = huurMaand * bez;
   const maxDs = noiM / 1.25;
   const mR = rente / 12, n = looptijd * 12;
   const maxLening = mR > 0

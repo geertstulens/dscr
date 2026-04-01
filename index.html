@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DSCR Calc" />
+  <title>DSCR Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F2F2F7;
+      color: #1C1C1E;
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 24px);
+      min-height: 100dvh;
+    }
+    h1 { font-size: 22px; font-weight: 600; margin-bottom: 2px; padding-top: 12px; }
+    .subtitle { font-size: 13px; color: #6E6E73; margin-bottom: 16px; }
+    .section-title {
+      font-size: 12px; font-weight: 600; color: #6E6E73;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin: 0 4px 6px;
+    }
+    .card {
+      background: #fff; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: #6E6E73; margin-bottom: 4px; }
+    input[type=number] {
+      width: 100%; padding: 9px 10px; font-size: 15px;
+      border: 1px solid #D1D1D6; border-radius: 8px;
+      background: #F9F9F9; color: #1C1C1E; outline: none;
+      -webkit-appearance: none;
+    }
+    input[type=number]:focus { border-color: #007AFF; background: #fff; }
+    .toggle-row { display: flex; gap: 0; margin-bottom: 12px; background: #E5E5EA; border-radius: 9px; padding: 2px; }
+    .toggle-btn {
+      flex: 1; padding: 7px; font-size: 13px; font-weight: 500;
+      border: none; border-radius: 7px;
+      background: transparent; color: #6E6E73; cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .toggle-btn.active { background: #fff; color: #007AFF; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .dscr-main {
+      background: #fff; border-radius: 12px; padding: 20px 16px;
+      text-align: center; margin-bottom: 12px;
+    }
+    .dscr-label-top { font-size: 12px; color: #6E6E73; margin-bottom: 4px; }
+    .dscr-number { font-size: 56px; font-weight: 600; line-height: 1; margin-bottom: 8px; }
+    .bar-wrap { height: 8px; background: #E5E5EA; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s, background 0.4s; }
+    .verdict {
+      display: inline-block; padding: 4px 14px;
+      border-radius: 20px; font-size: 13px; font-weight: 600;
+    }
+    .dscr-uitleg { font-size: 12px; color: #6E6E73; margin-top: 8px; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .metric-card {
+      background: #fff; border-radius: 10px;
+      padding: 10px 8px; text-align: center;
+    }
+    .metric-label { font-size: 11px; color: #6E6E73; margin-bottom: 3px; line-height: 1.3; }
+    .metric-value { font-size: 15px; font-weight: 600; }
+    .period-label { font-size: 10px; color: #AEAEB2; margin-top: 2px; }
+    .max-box {
+      background: #EBF4FF; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .max-box-label { font-size: 13px; color: #003A80; font-weight: 500; }
+    .max-box-sub { font-size: 11px; color: #4A90D9; margin-top: 2px; }
+    .max-box-value { font-size: 22px; font-weight: 700; color: #007AFF; white-space: nowrap; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1C1C1E; color: #F2F2F7; }
+      .card, .dscr-main, .metric-card { background: #2C2C2E; }
+      input[type=number] { background: #3A3A3C; border-color: #48484A; color: #F2F2F7; }
+      input[type=number]:focus { border-color: #0A84FF; background: #2C2C2E; }
+      .toggle-row { background: #3A3A3C; }
+      .toggle-btn.active { background: #2C2C2E; color: #0A84FF; }
+      .bar-wrap { background: #3A3A3C; }
+      .max-box { background: #1A2D45; }
+      .max-box-label { color: #A5C8FF; }
+      .max-box-sub { color: #6B9FD4; }
+      .max-box-value { color: #0A84FF; }
+      label { color: #AEAEB2; }
+      .subtitle, .metric-label, .period-label, .dscr-uitleg, .section-title { color: #AEAEB2; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>DSCR Calculator</h1>
+<p class="subtitle">Debt Service Coverage Ratio — vastgoedinvesteerders</p>
+
+<div class="toggle-row">
+  <button class="toggle-btn active" id="btn-maand" onclick="setPeriod('maand')">Maandbasis</button>
+  <button class="toggle-btn" id="btn-jaar" onclick="setPeriod('jaar')">Jaarbasis</button>
+</div>
+
+<p class="section-title">Huurinkomsten</p>
+<div class="card">
+  <div class="grid2">
+    <div>
+      <label id="lbl-huur">Bruto huur (maand)</label>
+      <input type="number" id="huur" value="2500" min="0" inputmode="decimal" oninput="calc()" />
+    </div>
+    <div>
+      <label>Bezettingsgraad (%)</label>
+      <input type="number" id="bezetting" value="95" min="0" max="100" inputmode="decimal" oninput="calc()" />
+    </div>
+  </div>
+</div>
+
+<p class="section-title">Financiering</p>
+<div class="card">
+  <div class="grid3">
+    <div>
+      <label>Lening (€)</label>
+      <input type="number" id="lening" value="300000" min="0" inputmode="decimal" oninput="calc()" />
+    </div>
+    <div>
+      <label>Rente (%)</label>
+      <input type="number" id="rente" value="3.5" step="0.1" min="0" inputmode="decimal" oninput="calc()" />
+    </div>
+    <div>
+      <label>Looptijd (jr)</label>
+      <input type="number" id="looptijd" value="25" min="1" max="50" inputmode="numeric" oninput="calc()" />
+    </div>
+  </div>
+</div>
+
+<div class="dscr-main">
+  <p class="dscr-label-top">Debt Service Coverage Ratio</p>
+  <div class="dscr-number" id="dscr-val">—</div>
+  <div class="bar-wrap"><div class="bar-fill" id="dscr-bar" style="width:0%"></div></div>
+  <span class="verdict" id="dscr-verdict"></span>
+  <p class="dscr-uitleg" id="dscr-uitleg"></p>
+</div>
+
+<div class="metrics">
+  <div class="metric-card">
+    <p class="metric-label">Netto huurinkomen</p>
+    <p class="metric-value" id="noi-val">—</p>
+    <p class="period-label" id="period-noi">per maand</p>
+  </div>
+  <div class="metric-card">
+    <p class="metric-label">Schuldaflossing</p>
+    <p class="metric-value" id="ds-val">—</p>
+    <p class="period-label" id="period-ds">per maand</p>
+  </div>
+  <div class="metric-card">
+    <p class="metric-label">Cashflow</p>
+    <p class="metric-value" id="cf-val">—</p>
+    <p class="period-label" id="period-cf">per maand</p>
+  </div>
+</div>
+
+<div class="max-box">
+  <div>
+    <p class="max-box-label">Max. financiering bij DSCR 1.25x</p>
+    <p class="max-box-sub" id="max-sub">op basis van rentevoet en looptijd</p>
+  </div>
+  <p class="max-box-value" id="max-val">—</p>
+</div>
+
+<script>
+let period = 'maand';
+
+function setPeriod(p) {
+  period = p;
+  document.getElementById('btn-maand').classList.toggle('active', p === 'maand');
+  document.getElementById('btn-jaar').classList.toggle('active', p === 'jaar');
+  const sfx = p === 'maand' ? '(maand)' : '(jaar)';
+  document.getElementById('lbl-huur').textContent = 'Bruto huur ' + sfx;
+  const pl = p === 'maand' ? 'per maand' : 'per jaar';
+  ['period-noi','period-ds','period-cf'].forEach(id => document.getElementById(id).textContent = pl);
+  calc();
+}
+
+function fmt(n) {
+  return '€\u202f' + Math.round(n).toLocaleString('nl-BE');
+}
+
+function maandAflos(bedrag, jRente, jaren) {
+  const mR = jRente / 12, n = jaren * 12;
+  if (mR <= 0) return bedrag / n;
+  return bedrag * mR * Math.pow(1 + mR, n) / (Math.pow(1 + mR, n) - 1);
+}
+
+function calc() {
+  const huur = parseFloat(document.getElementById('huur').value) || 0;
+  const bez = (parseFloat(document.getElementById('bezetting').value) || 0) / 100;
+  const lening = parseFloat(document.getElementById('lening').value) || 0;
+  const rente = (parseFloat(document.getElementById('rente').value) || 0) / 100;
+  const looptijd = parseFloat(document.getElementById('looptijd').value) || 1;
+  const mult = period === 'jaar' ? 12 : 1;
+  const noi = huur * bez * mult;
+  const mA = maandAflos(lening, rente, looptijd);
+  const ds = mA * mult;
+  const cf = noi - ds;
+
+  document.getElementById('noi-val').textContent = fmt(noi);
+  document.getElementById('ds-val').textContent = fmt(ds);
+  document.getElementById('cf-val').textContent = fmt(cf);
+  document.getElementById('cf-val').style.color = cf >= 0 ? '#34C759' : '#FF3B30';
+
+  if (ds <= 0) {
+    document.getElementById('dscr-val').textContent = '—';
+    document.getElementById('dscr-verdict').textContent = '';
+    document.getElementById('dscr-uitleg').textContent = 'Vul een geldig leningsbedrag in.';
+    document.getElementById('dscr-bar').style.width = '0%';
+    document.getElementById('max-val').textContent = '—';
+    return;
+  }
+
+  const dscr = noi / ds;
+  document.getElementById('dscr-val').textContent = dscr.toFixed(2);
+  document.getElementById('dscr-bar').style.width = Math.min((dscr / 2) * 100, 100) + '%';
+
+  let kleur, barKleur, verdict, uitleg;
+  if (dscr >= 1.25) {
+    kleur = '#1B7F4A'; barKleur = '#34C759';
+    verdict = 'Uitstekend'; uitleg = 'Voldoende cashflow om de schuld ruimschoots te dekken.';
+  } else if (dscr >= 1.10) {
+    kleur = '#92530A'; barKleur = '#FF9500';
+    verdict = 'Voldoende'; uitleg = 'Dekking is positief maar met beperkte marge.';
+  } else if (dscr >= 1.0) {
+    kleur = '#C0392B'; barKleur = '#FF6B35';
+    verdict = 'Krap'; uitleg = 'Banken financieren doorgaans pas vanaf DSCR ≥ 1.20.';
+  } else {
+    kleur = '#A32D2D'; barKleur = '#FF3B30';
+    verdict = 'Onvoldoende'; uitleg = 'Onvoldoende inkomen om de schuld te dekken.';
+  }
+
+  document.getElementById('dscr-val').style.color = kleur;
+  document.getElementById('dscr-bar').style.background = barKleur;
+  const vEl = document.getElementById('dscr-verdict');
+  vEl.textContent = verdict;
+  vEl.style.background = barKleur + '28';
+  vEl.style.color = kleur;
+  document.getElementById('dscr-uitleg').textContent = uitleg;
+
+  const noiM = huur * bez;
+  const maxDs = noiM / 1.25;
+  const mR = rente / 12, n = looptijd * 12;
+  const maxLening = mR > 0
+    ? maxDs * (Math.pow(1 + mR, n) - 1) / (mR * Math.pow(1 + mR, n))
+    : maxDs * n;
+  document.getElementById('max-val').textContent = fmt(maxLening);
+  document.getElementById('max-sub').textContent =
+    'bij ' + (rente * 100).toFixed(2).replace('.', ',') + '% over ' + looptijd + ' jaar';
+}
+
+calc();
+</script>
+</body>
+</html>
